@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Roadside Ruckus</title>
+<meta name="claude:search" content="Roadside Ruckus, a 3D arcade game where giant small-town roadside attractions come to life and smash buildings. Pick a jackalope, prairie dog or walking grain silo, climb buildings, punch them until they collapse, grab people and snacks to heal, and swat fire trucks, tractors, helicopters and crop dusters. Play alone, two on one keyboard, or up to three online with a code. A giant monster city-smashing game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Semi+Condensed:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#fff4d9;--red:#c8261f;--ink:#2a1710;--gold:#ffc53a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#2f86d6;color:var(--cream);font:500 17px/1.35 "Barlow Semi Condensed","Arial Narrow",sans-serif;color-scheme:dark;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1,h2,.slab{font-family:"Alfa Slab One",Rockwell,serif;font-weight:400;margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none;padding:14px 18px;text-shadow:0 2px 0 rgba(42,23,16,.75)}
+.pl{position:absolute;top:14px;width:min(290px,29vw)}.pl.p0{left:18px}.pl.p1{right:18px;text-align:right}
+.pl b{font:400 20px "Alfa Slab One",Rockwell,serif}.pl .lv{float:right;font-weight:700}.pl.p1 .lv{float:left}
+.bar{height:18px;border-radius:9px;background:rgba(42,23,16,.72);border:3px solid var(--cream);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:#e33a26;transition:width .15s}.bar.sp{height:13px;width:72%}.pl.p1 .bar.sp{margin-left:auto}.bar.sp i{background:var(--gold)}
+.bar.sp.full{box-shadow:0 0 0 3px var(--gold)}.pl small{font-size:14px;font-weight:700}
+#mid{position:absolute;top:12px;left:50%;transform:translateX(-50%);text-align:center}#score{font-size:clamp(24px,4vw,38px);line-height:1}#left{font-weight:700;font-size:clamp(14px,1.6vw,17px)}
+#btns{position:fixed;right:14px;bottom:14px;display:flex;gap:8px;z-index:5}#btns button{background:rgba(42,23,16,.75);border-radius:8px;height:44px;padding:0 14px;font-weight:700}
+.pop{position:absolute;font:400 22px "Alfa Slab One",Rockwell,serif;color:var(--gold);transform:translate(-50%,-50%);animation:up .9s ease-out forwards;white-space:nowrap}.pop.bad{color:#ff8a70}.pop.good{color:#c9f58a}
+@keyframes up{to{transform:translate(-50%,-230%);opacity:0}}
+#ban{position:absolute;top:30%;left:0;right:0;text-align:center;opacity:0;transition:opacity .3s}#ban.on{opacity:1}#ban h2{font-size:clamp(34px,7vw,76px);line-height:1.05}#ban p{margin:8px 0;font-size:22px;font-weight:700}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:clamp(12px,3.2vh,34px) 16px clamp(66px,5vh,84px);text-align:center;text-shadow:0 2px 0 rgba(42,23,16,.8)}
+#menu h1{font-size:clamp(38px,7.2vw,88px);line-height:.95;text-shadow:0 .055em 0 var(--red),0 .11em 0 var(--ink)}
+#menu .sub{font-size:clamp(16px,2vw,21px);font-weight:700;margin:16px 0 0}
+#picks{display:flex;gap:12px;width:min(900px,100%)}
+#picks button{flex:1 1 0;min-width:0;background:rgba(42,23,16,.8);border:3px solid transparent;border-radius:12px;padding:10px 10px 12px;line-height:1.2}#picks button span{display:block;font-size:15px}#picks .slab{font-size:clamp(19px,3vw,27px)}
+#picks .s0{border-color:var(--gold)}#picks .s1{border-color:#6fd0ff}#picks .s0.s1{border-color:var(--gold) #6fd0ff #6fd0ff var(--gold)}#picks em{font-style:normal;font-weight:700;color:var(--gold);min-height:20px;display:block;font-size:14px}
+.go{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:12px}.go button,#over button{background:var(--red);border-radius:10px;height:54px;padding:0 26px;font:400 21px "Alfa Slab One",Rockwell,serif;box-shadow:0 5px 0 #7d120e}.go button:active{transform:translateY(3px);box-shadow:0 2px 0 #7d120e}.go .alt{background:#26524a;box-shadow:0 5px 0 #143029}
+.go .gold{background:#d98e0c;box-shadow:0 5px 0 #7f5205}.go.sm button{height:44px;font-size:17px;padding:0 18px}.jo{display:flex;gap:6px}#cin{width:118px;height:54px;border-radius:10px;border:3px solid var(--cream);background:var(--ink);color:var(--cream);text-align:center;text-transform:uppercase;font:400 22px "Alfa Slab One",Rockwell,serif}#lobmsg{margin:10px 0 0;font-weight:700;font-size:18px}#code{color:var(--gold);letter-spacing:.12em}.pl.p2{top:112px}
+#keys{font-size:15px;margin:12px auto 0;max-width:760px}#keys b{color:var(--gold)}
+#over{position:fixed;inset:0;background:rgba(42,23,16,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:20px}#over h2{font-size:clamp(34px,7vw,66px);line-height:1}#over p{margin:0;font-size:21px}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#c8261f;z-index:9}#load h1{font-size:clamp(38px,9vw,92px);line-height:.95}
+#touch{position:fixed;inset:0;pointer-events:none}#stick{position:absolute;left:18px;bottom:22px;width:130px;height:130px;border-radius:50%;background:rgba(42,23,16,.42);border:3px solid rgba(255,244,217,.6);pointer-events:auto}#stick i{position:absolute;left:36px;top:36px;width:52px;height:52px;border-radius:50%;background:var(--cream)}
+#touch button{position:absolute;pointer-events:auto;width:76px;height:76px;border-radius:50%;background:rgba(200,38,31,.85);border:3px solid var(--cream);font-weight:700}#tA{right:100px;bottom:66px}#tJ{right:16px;bottom:124px}#tS{right:108px;bottom:154px;width:62px!important;height:62px!important;background:rgba(190,130,10,.9)!important}
+@media(max-width:600px){#picks{gap:6px}#picks button{padding:8px 4px}#picks .blurb{display:none}#keys{font-size:14px}.pl b{font-size:16px}.pl.p0{top:58px}.pl.p1{top:58px}.pl.p2{top:132px}.pl{width:44vw}}
+@media(max-height:560px){#picks .blurb,#keys,#menu .sub{display:none!important}#menu h1{font-size:38px}#menu{padding-bottom:12px}.go{margin-top:6px}}
+@media(prefers-reduced-motion:reduce){.pop{animation-duration:.6s}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<div id="load"><h1>Roadside<br>Ruckus</h1><p id="loadmsg">Waking the attractions…</p></div>
+<div id="hud" hidden>
+  <div class="pl p0"><b></b><span class="lv"></span><div class="bar hp"><i></i></div><div class="bar sp"><i></i></div><small></small></div>
+  <div class="pl p1"><b></b><span class="lv"></span><div class="bar hp"><i></i></div><div class="bar sp"><i></i></div><small></small></div>
+  <div class="pl p1 p2"><b></b><span class="lv"></span><div class="bar hp"><i></i></div><div class="bar sp"><i></i></div><small></small></div>
+  <div id="mid"><div id="score" class="slab">0</div><div id="left"></div></div>
+  <div id="ban"><h2></h2><p></p></div><div id="pops"></div>
+</div>
+<div id="touch" hidden><div id="stick"><i></i></div><button id="tJ">Jump</button><button id="tA">Smash</button><button id="tS">Special</button></div>
+<div id="menu" hidden>
+  <div><h1>Roadside Ruckus</h1><p class="sub">The roadside attractions are awake, and they are hungry.</p></div>
+  <div style="width:100%;display:flex;flex-direction:column;align-items:center"><div id="picks"></div>
+    <div class="go" id="start"><button id="one">Start, 1 player</button><button id="on" class="gold">Play online</button><button id="two" class="alt">2 players, one keyboard</button></div>
+    <div id="online" hidden><p id="lobmsg" role="status"></p>
+      <div class="go" id="ask"><button id="mk">Host a game</button><span class="jo"><input id="cin" maxlength="4" placeholder="Code" aria-label="Game code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="jn" class="gold">Join</button></span></div>
+      <div class="go" id="room" hidden><button id="copy" class="alt" aria-label="Copy the game code">Code <span id="code"></span></button><button id="launch">Start the smashing</button></div>
+      <div class="go sm"><claude-share hidden><button class="alt">Invite friends</button></claude-share><button id="back" class="alt">Back</button></div></div>
+    <p id="keys"></p></div>
+</div>
+<div id="over" hidden><h2></h2><p></p><button id="again">Play again</button></div>
+<div id="btns"><button id="mute">Sound on</button><button id="pause" hidden>Pause</button></div>
+<script type="module" src="game.js"></script>
+</body></html>
